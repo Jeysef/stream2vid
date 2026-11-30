@@ -309,6 +309,19 @@ def transcribe_hex(wd: Path, speech, conn, lang: str | None) -> dict:
     return {"language": language, "model": f"hex:{model}", "segments": segs, "speech_sec": total}
 
 
+def cuda_libs_ok() -> bool:
+    """ctranslate2 sees a GPU even without cuBLAS/cuDNN installed - and then crashes mid-run."""
+    import ctypes
+    names = (["cublas64_12.dll", "cudnn_ops64_9.dll"] if os.name == "nt"
+             else ["libcublas.so.12", "libcudnn_ops.so.9"])
+    try:
+        for n in names:
+            ctypes.CDLL(n)
+        return True
+    except OSError:
+        return False
+
+
 def transcribe(wd: Path, audio, speech, model_name: str, lang: str | None, device: str,
                asr: str = "auto") -> dict:
     if asr in ("auto", "hex"):
@@ -334,6 +347,10 @@ def transcribe(wd: Path, audio, speech, model_name: str, lang: str | None, devic
             device = "cuda" if ctranslate2.get_cuda_device_count() > 0 else "cpu"
         except Exception:
             device = "cpu"
+    if device == "cuda" and not cuda_libs_ok():
+        log("NVIDIA GPU found but CUDA libraries missing - using CPU "
+            "(for ~10x faster transcription run: uv sync --extra cuda)")
+        device = "cpu"
     model = None
     if device == "cuda":
         try:
