@@ -1,0 +1,14 @@
+[project]
+name = "stream2vid"
+version = "0.1.0"
+description = "Turn long lecture streams into tight, engaging videos - automatically"
+requires-python = ">=3.12"
+dependencies = [
+    "faster-whisper>=1.2.1",
+    "numpy>=2.5.5",
+    "pillow>=13.0.0",
+]
+
+[project.optional-dependencies]
+# GPU transcription with faster-whisper on NVIDIA (Linux): uv sync --extra cuda
+cuda = ["nvidia-cublas-cu12", "nvidia-cudnn-cu12>=9,<10"]

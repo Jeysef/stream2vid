@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# usage: ./stream2vid <youtube-url | video-file> [options]   (see --help)
+DIR="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
+exec uv run --quiet --project "$DIR" python "$DIR/stream2vid.py" "$@"
